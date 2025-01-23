@@ -1,4 +1,4 @@
-package http
+package httpclient
 
 import (
 	"fmt"
@@ -12,31 +12,70 @@ import (
 	"golang.org/x/net/html"
 )
 
-func ProcessURL(url string, client *http.Client, logf func(string, ...interface{}), traceLogger interface{ Printf(string, ...interface{}) }, cacheDir string) error {
-	resp, err := client.Get(url)
+// NewClient creates a new HTTP client
+func NewClient() *http.Client {
+	return &http.Client{}
+}
+
+// SetRedirectPolicy sets the redirect policy for the client
+func SetRedirectPolicy(client *http.Client, followRedirects bool) {
+	if !followRedirects {
+		client.CheckRedirect = func(req *http.Request, via []*http.Request) error {
+			return http.ErrUseLastResponse
+		}
+	} else {
+		client.CheckRedirect = nil
+	}
+}
+
+// ProcessURL processes a URL and its resources
+func ProcessURL(urlStr string, client *http.Client, logf func(string, ...interface{}), traceLogger interface{ Printf(string, ...interface{}) }, cacheDir string) error {
+	// メインURLアクセス時はリダイレクトを無効化
+	SetRedirectPolicy(client, false)
+	resp, err := client.Get(urlStr)
 	if err != nil {
-		logf("Error fetching %s: %v\n", url, err)
+		logf("Error fetching %s: %v\n", urlStr, err)
 		return nil
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode >= 400 {
-		logf("Error status %d for %s\n", resp.StatusCode, url)
+		logf("Error status %d for %s\n", resp.StatusCode, urlStr)
 		return nil
 	}
 
-	logf("Successfully fetched %s\n", url)
+	logf("Successfully fetched %s\n", urlStr)
 
 	content, err := io.ReadAll(resp.Body)
 	if err != nil {
-		logf("Error reading response for %s: %v\n", url, err)
+		logf("Error reading response for %s: %v\n", urlStr, err)
 		return nil
 	}
 
 	if isHTML(resp.Header.Get("Content-Type")) {
-		linkedResources := extractResources(content, url)
-		traceLogger.Printf("Found %d resources in %s\n", len(linkedResources), url)
+		parsedBaseURL, err := url.Parse(urlStr)
+		if err != nil {
+			return fmt.Errorf("failed to parse base URL: %v", err)
+		}
+		baseDomain := parsedBaseURL.Hostname()
+
+		linkedResources := extractResources(content, urlStr)
+		traceLogger.Printf("Found %d resources in %s\n", len(linkedResources), urlStr)
+		// リソース取得時はリダイレクトを有効化
+		SetRedirectPolicy(client, true)
 		for _, resource := range linkedResources {
+			parsedResourceURL, err := url.Parse(resource)
+			if err != nil {
+				traceLogger.Printf("Error parsing resource URL %s: %v\n", resource, err)
+				continue
+			}
+
+			displayURL := resource
+			if parsedResourceURL.Hostname() == baseDomain {
+				displayURL = parsedResourceURL.RequestURI()
+			}
+
+			traceLogger.Printf("Processing resource: %s\n", displayURL)
 			if err := processResource(resource, client, logf, traceLogger, cacheDir); err != nil {
 				return err
 			}
@@ -118,6 +157,12 @@ func processResource(resourceURL string, client *http.Client, logf func(string, 
 
 	// キャッシュが存在する場合はスキップ
 	if _, err := os.Stat(filename); err == nil {
+		parsedURL, err := url.Parse(resourceURL)
+		if err == nil {
+			traceLogger.Printf("Resource already cached: %s\n", parsedURL.RequestURI())
+		} else {
+			traceLogger.Printf("Resource already cached: %s\n", resourceURL)
+		}
 		return nil
 	}
 
@@ -147,7 +192,12 @@ func processResource(resourceURL string, client *http.Client, logf func(string, 
 		return fmt.Errorf("failed to save resource %s: %v", resourceURL, err)
 	}
 
-	traceLogger.Printf("successfully downloaded and cached resource: %s\n", resourceURL)
+	parsedURL, err := url.Parse(resourceURL)
+	if err == nil {
+		traceLogger.Printf("Successfully downloaded and cached resource: %s\n", parsedURL.RequestURI())
+	} else {
+		traceLogger.Printf("Successfully downloaded and cached resource: %s\n", resourceURL)
+	}
 	return nil
 }
 

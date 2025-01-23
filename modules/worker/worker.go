@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"simple_stress_test/modules/config"
-	customhttp "simple_stress_test/modules/http"
+	"simple_stress_test/modules/httpclient"
 	"simple_stress_test/modules/logger"
 	"simple_stress_test/modules/progress"
 	"simple_stress_test/modules/utils"
@@ -44,10 +44,11 @@ func Run(threadID int, config *config.Config, logDir, cacheDir, cookiesDir strin
 
 	var client *http.Client
 	if config.Cookies.Enabled {
-		jar := customhttp.NewCookieJar(threadCookiesDir)
-		client = &http.Client{Jar: jar}
+		jar := httpclient.NewCookieJar(threadCookiesDir)
+		client = httpclient.NewClient()
+		client.Jar = jar
 	} else {
-		client = &http.Client{}
+		client = httpclient.NewClient()
 	}
 
 	rng := rand.New(rand.NewSource(time.Now().UnixNano() + int64(threadID)))
@@ -65,7 +66,7 @@ func Run(threadID int, config *config.Config, logDir, cacheDir, cookiesDir strin
 				if err := utils.RecreateDir(threadCookiesDir); err != nil {
 					return fmt.Errorf("failed to recreate cookies directory: %v", err)
 				}
-				jar := customhttp.NewCookieJar(threadCookiesDir)
+				jar := httpclient.NewCookieJar(threadCookiesDir)
 				client.Jar = jar
 				logHelper.Printf("Cookies cleared at iteration %d", i+1)
 				traceLogger.Printf("Cookies directory %s cleared", threadCookiesDir)
@@ -76,13 +77,10 @@ func Run(threadID int, config *config.Config, logDir, cacheDir, cookiesDir strin
 		copy(urls, config.URLs)
 		if config.Execution.Order == "random" {
 			utils.ShuffleStrings(urls, rng)
-			logHelper.Printf("Iteration %d: Processing URLs in random order: %v", i+1, urls)
-		} else {
-			logHelper.Printf("Iteration %d: Processing URLs in sequential order: %v", i+1, urls)
 		}
 
 		for j, url := range urls {
-			if err := customhttp.ProcessURL(url, client, logHelper.Printf, traceLogger, threadCacheDir); err != nil {
+			if err := httpclient.ProcessURL(url, client, logHelper.Printf, traceLogger, threadCacheDir); err != nil {
 				return err
 			}
 			progress.Increment()

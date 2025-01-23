@@ -1,17 +1,28 @@
 urls:
-  - https://yahoo.co.jp
-  - https://rakuten.co.jp
+  - https://k16385.michi-shirube.xyz/tours/16391?guest_key=f54SXgKxIdzhXZ2bYt6o91GCEaYFPgglo9v0s48jLXbC4J8ozdillAorCgSn
+  - https://k16385.michi-shirube.xyz/nodes/EgeWMBs0U0GWRI2y1AcSY9pIJnhtEoOuh?from_screen=6&from_id=16391&guest_key=f54SXgKxIdzhXZ2bYt6o91GCEaYFPgglo9v0s48jLXbC4J8ozdillAorCgSn
+  - https://k16385.michi-shirube.xyz/nodes/6ODONTotrS8D6dmMO44g?from_screen=6&from_id=16391&guest_key=f54SXgKxIdzhXZ2bYt6o91GCEaYFPgglo9v0s48jLXbC4J8ozdillAorCgSn
+  - https://k16385.michi-shirube.xyz/nodes/1ze4PWVGOperIAoEB7vlhBIrEe1JZL?from_screen=6&from_id=16391?from_screen=6&from_id=16391&guest_key=f54SXgKxIdzhXZ2bYt6o91GCEaYFPgglo9v0s48jLXbC4J8ozdillAorCgSn
+  - http://kakehashi-memory.xyz/?guest_key=f54SXgKxIdzhXZ2bYt6o91GCEaYFPgglo9v0s48jLXbC4J8ozdillAorCgSn
+  - https://kakehashi-memory.xyz/mymemory?guest_key=f54SXgKxIdzhXZ2bYt6o91GCEaYFPgglo9v0s48jLXbC4J8ozdillAorCgSn
+
+  - https://k16385.michi-shirube.xyz/tours/16391?guest_key=hjxpoPLrV097gSmaGkoGtRtHeFaTnw4Bf8Cnt70u0Z1udCBSBI8VZCZBkJYu
+  - https://k16385.michi-shirube.xyz/nodes/EgeWMBs0U0GWRI2y1AcSY9pIJnhtEoOuh?from_screen=6&from_id=16391&guest_key=hjxpoPLrV097gSmaGkoGtRtHeFaTnw4Bf8Cnt70u0Z1udCBSBI8VZCZBkJYu
+  - https://k16385.michi-shirube.xyz/nodes/6ODONTotrS8D6dmMO44g?from_screen=6&from_id=16391&guest_key=hjxpoPLrV097gSmaGkoGtRtHeFaTnw4Bf8Cnt70u0Z1udCBSBI8VZCZBkJYu
+  - https://k16385.michi-shirube.xyz/nodes/1ze4PWVGOperIAoEB7vlhBIrEe1JZL?from_screen=6&from_id=16391?from_screen=6&from_id=16391&guest_key=hjxpoPLrV097gSmaGkoGtRtHeFaTnw4Bf8Cnt70u0Z1udCBSBI8VZCZBkJYu
+  - http://kakehashi-memory.xyz/?guest_key=hjxpoPLrV097gSmaGkoGtRtHeFaTnw4Bf8Cnt70u0Z1udCBSBI8VZCZBkJYu
+  - https://kakehashi-memory.xyz/mymemory?guest_key=hjxpoPLrV097gSmaGkoGtRtHeFaTnw4Bf8Cnt70u0Z1udCBSBI8VZCZBkJYu
 
 execution:
-  parallel_count: 5
-  repeat_count: 10
+  parallel_count: 10
+  repeat_count: 1000
   # 順序 sequential or random
-  order: sequential
+  order: random
   wait:
     # URL処理間のウェイト（ミリ秒）
-    between_urls: 300
+    between_urls: 100
     # 繰り返し間のウェイト（ミリ秒）
-    between_iterations: 500
+    between_iterations: 300
 
 cache:
   enabled: true
