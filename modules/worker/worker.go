@@ -53,6 +53,27 @@ func Run(threadID int, config *config.Config, logDir, cacheDir, cookiesDir strin
 
 	rng := rand.New(rand.NewSource(time.Now().UnixNano() + int64(threadID)))
 
+	// ウェイト時間計算用のヘルパー関数を追加
+	calculateWaitTime := func(baseWait, fluctuation int) time.Duration {
+		if baseWait == 0 {
+			return 0
+		}
+
+		if fluctuation == 0 {
+			return time.Duration(baseWait) * time.Millisecond
+		}
+
+		// 基準値±揺らぎの範囲でランダムな値を生成
+		waitTime := baseWait + rng.Intn(fluctuation*2+1) - fluctuation
+
+		// 最小値を1msに制限（設定値が0でない場合）
+		if waitTime < 1 {
+			waitTime = 1
+		}
+
+		return time.Duration(waitTime) * time.Millisecond
+	}
+
 	for i := 0; i < config.Execution.RepeatCount; i++ {
 		if i > 0 {
 			if config.Cache.Enabled && config.Cache.ClearInterval > 0 && i%config.Cache.ClearInterval == 0 {
@@ -85,19 +106,31 @@ func Run(threadID int, config *config.Config, logDir, cacheDir, cookiesDir strin
 			}
 			progress.Increment()
 
-			if j < len(urls)-1 && config.Execution.Wait.BetweenURLs > 0 {
-				mainLogger.Printf("Waiting %dms before processing", config.Execution.Wait.BetweenURLs)
-				traceLogger.Printf("Waiting %dms before processing", config.Execution.Wait.BetweenURLs)
-				time.Sleep(time.Duration(config.Execution.Wait.BetweenURLs) * time.Millisecond)
+			if j < len(urls)-1 {
+				waitTime := calculateWaitTime(
+					config.Execution.Wait.BetweenURLs,
+					config.Execution.Wait.BetweenURLsFluctuation,
+				)
+				if waitTime > 0 {
+					mainLogger.Printf("Waiting %dms before processing", waitTime.Milliseconds())
+					traceLogger.Printf("Waiting %dms before processing", waitTime.Milliseconds())
+					time.Sleep(waitTime)
+				}
 			}
 		}
 
 		logHelper.Printf("Iteration %d completed", i+1)
 
-		if i < config.Execution.RepeatCount-1 && config.Execution.Wait.BetweenIterations > 0 {
-			mainLogger.Printf("Waiting %dms before starting next iteration", config.Execution.Wait.BetweenIterations)
-			traceLogger.Printf("Waiting %dms before starting next iteration", config.Execution.Wait.BetweenIterations)
-			time.Sleep(time.Duration(config.Execution.Wait.BetweenIterations) * time.Millisecond)
+		if i < config.Execution.RepeatCount-1 {
+			waitTime := calculateWaitTime(
+				config.Execution.Wait.BetweenIterations,
+				config.Execution.Wait.BetweenIterationsFluctuation,
+			)
+			if waitTime > 0 {
+				mainLogger.Printf("Waiting %dms before starting next iteration", waitTime.Milliseconds())
+				traceLogger.Printf("Waiting %dms before starting next iteration", waitTime.Milliseconds())
+				time.Sleep(waitTime)
+			}
 		}
 	}
 	return nil

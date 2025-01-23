@@ -21,8 +21,12 @@ execution:
   wait:
     # URL処理間のウェイト（ミリ秒）
     between_urls: 100
+    # URL処理間のウェイトの揺らぎ（ミリ秒）
+    between_urls_fluctuation: 30
     # 繰り返し間のウェイト（ミリ秒）
     between_iterations: 300
+    # 繰り返し間のウェイトの揺らぎ（ミリ秒）
+    between_iterations_fluctuation: 50
 
 cache:
   enabled: true

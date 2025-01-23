@@ -15,8 +15,10 @@ type Config struct {
 		RepeatCount   int    `yaml:"repeat_count"`
 		Order         string `yaml:"order"`
 		Wait          struct {
-			BetweenURLs       int `yaml:"between_urls"`
-			BetweenIterations int `yaml:"between_iterations"`
+			BetweenURLs                  int `yaml:"between_urls"`
+			BetweenURLsFluctuation       int `yaml:"between_urls_fluctuation"`
+			BetweenIterations            int `yaml:"between_iterations"`
+			BetweenIterationsFluctuation int `yaml:"between_iterations_fluctuation"`
 		} `yaml:"wait"`
 	} `yaml:"execution"`
 	Cache struct {
