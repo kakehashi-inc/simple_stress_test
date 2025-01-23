@@ -1,0 +1,29 @@
+urls:
+  - https://yahoo.co.jp
+  - https://rakuten.co.jp
+
+execution:
+  parallel_count: 5
+  repeat_count: 10
+  # 順序 sequential or random
+  order: sequential
+  wait:
+    # URL処理間のウェイト（ミリ秒）
+    between_urls: 300
+    # 繰り返し間のウェイト（ミリ秒）
+    between_iterations: 500
+
+cache:
+  enabled: true
+  clear_interval: 0
+  cleanup_on_start: true
+  cleanup_on_exit: false
+
+cookies:
+  enabled: true
+  clear_interval: 0
+  cleanup_on_start: true
+  cleanup_on_exit: false
+
+logging:
+  enable_trace: true

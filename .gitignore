@@ -1,0 +1,38 @@
+# Logs
+logs
+*.log
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# local setting files
+setting*.yaml
+!setting.example.yaml
+
+# Editor directories and files
+.idea
+.vscode/*
+!.vscode/launch.json
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Mac OSX
+.DS_Store
+
+# Vim swap files
+*.swp
+
+# Etc
+*.conf
+!*.sample.conf
+test/
+tmp/
+bin/
+cache/
+cookies/
